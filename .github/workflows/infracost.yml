@@ -1,0 +1,48 @@
+name: infracost
+
+# Cost estimate for every pull request (comment with the monthly cost diff)
+# and a baseline for the Infracost dashboard on every push to main.
+# Needs the INFRACOST_API_KEY repository secret.
+
+on:
+  pull_request:
+    types: [opened, synchronize, closed, reopened]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  diff:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        if: github.event.action != 'closed'
+        with:
+          path: head
+
+      - uses: actions/checkout@v7
+        if: github.event.action != 'closed'
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          path: base
+
+      - uses: infracost/actions/diff@v5
+        with:
+          api-key: ${{ secrets.INFRACOST_API_KEY }}
+          base-path: base
+          head-path: head
+
+  scan:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: infracost/actions/scan@v5
+        with:
+          api-key: ${{ secrets.INFRACOST_API_KEY }}
+          path: .

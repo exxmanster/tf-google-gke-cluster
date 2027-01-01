@@ -69,5 +69,18 @@ This module requires Terraform 0.12 or later, and the following provider:
 
 hashicorp/google 4.52.0
 
+## CI and cost control in this fork
+
+- [`terraform`](.github/workflows/terraform.yml): `terraform fmt -check`, `terraform init -backend=false` and `terraform validate` on every pull request and push to `main`.
+- [`infracost`](.github/workflows/infracost.yml): [Infracost](https://www.infracost.io/) posts the monthly cost difference of every pull request as a comment and keeps the cost baseline of `main` in the Infracost dashboard. It needs the `INFRACOST_API_KEY` repository secret.
+- `main` is protected: changes land only through pull requests, and the `validate` check has to pass. Force pushes and branch deletion are blocked.
+
+Local cost estimate:
+
+```bash
+infracost auth login            # once, gets a free API key
+infracost breakdown --path .
+```
+
 ## License
 This module is licensed under the MIT License. See the LICENSE file for details.

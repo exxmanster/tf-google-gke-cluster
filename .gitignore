@@ -1,0 +1,11 @@
+# Terraform working files
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+
+# Variable files may hold project ids and credentials
+*.tfvars
+*.tfvars.json
